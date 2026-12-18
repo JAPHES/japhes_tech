@@ -158,6 +158,15 @@ class SeoTests(SimpleTestCase):
         )
         self.assertNotContains(response, "https://uppaweb-production.up.railway.app/")
 
+    def test_projects_share_a_consistent_responsive_card_layout(self):
+        response = self.client.get(reverse("techie:home"), **self.request_options)
+        projects = response.content.decode().split('<section id="projects"', 1)[1].split('</section>', 1)[0]
+
+        self.assertEqual(projects.count('class="col-lg-4 col-md-6"'), 11)
+        self.assertEqual(projects.count('class="card project-card h-100 border-0 shadow-sm"'), 11)
+        self.assertNotIn("project-featured", projects)
+        self.assertNotIn("project-spotlight", projects)
+
     def test_service_card_navigation_is_temporarily_hidden(self):
         response = self.client.get(reverse("techie:home"), **self.request_options)
 
