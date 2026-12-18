@@ -2,6 +2,7 @@ import json
 import re
 from xml.etree import ElementTree
 
+from django.contrib.staticfiles import finders
 from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 
@@ -10,6 +11,13 @@ from .services import SERVICES
 
 class SeoTests(SimpleTestCase):
     request_options = {"HTTP_HOST": "localhost"}
+
+    def test_cv_download_is_temporarily_unavailable(self):
+        response = self.client.get(reverse("techie:home"), **self.request_options)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Download CV")
+        self.assertIsNone(finders.find("techie/assets/cv/Japhes_Murithi.pdf"))
 
     def test_home_has_search_and_social_metadata(self):
         response = self.client.get(reverse("techie:home"), **self.request_options)
