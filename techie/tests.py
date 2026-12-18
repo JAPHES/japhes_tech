@@ -308,6 +308,35 @@ class SeoTests(SimpleTestCase):
         self.assertContains(response, "https://medium.com/@japhesmurithi/welcoming-new-members-google-developers-group-on-campus-taita-taveta-university-induction-2026-6249592e49cc")
         self.assertRegex(response.content.decode(), r'/static/techie/assets/img/events/gdg-ttu-induction-2026(?:\.[0-9a-f]+)?\.jpeg')
 
+    def test_all_four_event_recaps_have_links_and_filter_topics(self):
+        response = self.client.get(reverse("techie:events"), **self.request_options)
+        html = response.content.decode()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="event-entry"', count=4)
+        self.assertContains(response, 'class="event-details"', count=4)
+        self.assertContains(response, 'class="event-outcome"', count=2)
+        self.assertContains(response, '<dd>35</dd>', count=2, html=True)
+        self.assertContains(response, "Skill Builder activations")
+        for article_id, event_date, image_slug in (
+            ("cdac7da3e450", "2026-11-07", "aws-first-workshop-2026"),
+            ("5f87cf72f9f5", "2026-11-21", "moringa-cybersecurity-2026"),
+            ("1e1020bc298a", "2026-12-12", "semester-tech-meetup-2026"),
+        ):
+            with self.subTest(article_id=article_id):
+                self.assertRegex(html, rf'href="https://medium\.com/@japhesmurithi/[^"]+{article_id}" target="_blank" rel="noopener noreferrer"')
+                self.assertContains(response, f'datetime="{event_date}"')
+                self.assertRegex(html, rf'/static/techie/assets/img/events/{image_slug}(?:\.[0-9a-f]+)?\.jpeg')
+        self.assertContains(response, 'data-topic="cloud"')
+        self.assertContains(response, 'data-topic="cybersecurity"')
+        self.assertContains(response, 'data-topic="community"')
+        self.assertContains(response, 'data-topic="entrepreneurship"')
+        positions = [html.index(f'id="{slug}"') for slug in (
+            "semester-tech-meetup-2026", "moringa-cybersecurity-2026",
+            "aws-first-workshop-2026", "gdg-ttu-induction-2026",
+        )]
+        self.assertEqual(positions, sorted(positions))
+
     def test_robots_file_points_to_the_canonical_sitemap(self):
         response = self.client.get(reverse("techie:robots_txt"), **self.request_options)
 

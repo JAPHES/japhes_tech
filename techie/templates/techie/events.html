@@ -65,22 +65,22 @@
 
     <section class="events-list section" aria-label="Community events and articles">
       <div class="container">
-        {% for event in events %}
-        <article class="event-entry" id="{{ event.slug }}" aria-labelledby="{{ event.slug }}-title">
-          <div class="event-visual">
-            <figure class="event-photo">
-              <img src="{% static event.image %}" alt="{{ event.image_alt }}" width="{{ event.image_width }}" height="{{ event.image_height }}" {% if not forloop.first %}loading="lazy"{% endif %} decoding="async">
-              <figcaption>{{ event.image_caption }}</figcaption>
-            </figure>
-            <dl class="event-impact" aria-label="Event reach and outcomes">
-              {% for metric in event.impact %}
-              <div>
-                <dt>{{ metric.label }}</dt>
-                <dd>{{ metric.value }}</dd>
-              </div>
-              {% endfor %}
-            </dl>
+        <div class="event-browser-toolbar" id="event-browser-toolbar" hidden>
+          <div class="event-filters" role="group" aria-label="Filter events by topic">
+            <button type="button" data-topic="all" aria-pressed="true">All events</button>
+            {% for topic, label in event_topics %}
+            <button type="button" data-topic="{{ topic }}" aria-pressed="false">{{ label }}</button>
+            {% endfor %}
           </div>
+          <p class="event-result-count" role="status" aria-live="polite">{{ events|length }} events</p>
+        </div>
+        <div class="event-grid">
+        {% for event in events %}
+        <article class="event-entry" id="{{ event.slug }}" data-topics="{{ event.topics|join:' ' }}" aria-labelledby="{{ event.slug }}-title">
+            <figure class="event-photo" title="{{ event.image_caption }}">
+              <img src="{% static event.image %}" alt="{{ event.image_alt }}" width="{{ event.image_width }}" height="{{ event.image_height }}" {% if not forloop.first %}loading="lazy"{% endif %} decoding="async">
+              <figcaption class="visually-hidden">{{ event.image_caption }}</figcaption>
+            </figure>
           <div class="event-content">
             <p class="event-community">{{ event.community }}</p>
             <h2 id="{{ event.slug }}-title">{{ event.title }}</h2>
@@ -89,14 +89,31 @@
               <span><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ event.location }}</span>
             </div>
             <p class="event-role"><strong>My role</strong> {{ event.role }}</p>
-            <p>{{ event.summary }}</p>
-            <h3>What happened</h3>
-            <ul class="event-highlights">
-              {% for highlight in event.highlights %}
-              <li>{{ highlight }}</li>
+            <p class="event-summary">{{ event.summary }}</p>
+            {% if event.impact %}
+            <dl class="event-impact" aria-label="Event reach and outcomes">
+              {% for metric in event.impact %}
+              <div>
+                <dt>{{ metric.label }}</dt>
+                <dd>{{ metric.value }}</dd>
+              </div>
               {% endfor %}
-            </ul>
-            <p class="event-acknowledgement">{{ event.acknowledgement }}</p>
+            </dl>
+            {% elif event.outcome %}
+            <div class="event-outcome">
+              <h3>Student takeaways</h3>
+              <p>{{ event.outcome }}</p>
+            </div>
+            {% endif %}
+            <details class="event-details">
+              <summary><span>What happened</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+              <ul class="event-highlights">
+                {% for highlight in event.highlights %}
+                <li>{{ highlight }}</li>
+                {% endfor %}
+              </ul>
+              <p class="event-acknowledgement">{{ event.acknowledgement }}</p>
+            </details>
             <div class="event-actions">
               <a class="btn btn-primary" href="{{ event.article_url }}" target="_blank" rel="noopener noreferrer">Read article on Medium <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
               {% if event.event_url %}<a class="event-source-link" href="{{ event.event_url }}" target="_blank" rel="noopener noreferrer">Official event page <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>{% endif %}
@@ -105,11 +122,11 @@
           </div>
         </article>
         {% endfor %}
+        </div>
       </div>
     </section>
   </main>
 
-  <a class="whatsapp-float" href="https://wa.me/254769809329" target="_blank" rel="noopener noreferrer" aria-label="Chat with Japhes Murithi on WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
   <footer id="footer" class="footer accent-background">
     <div class="container">
       <div class="copyright text-center">
@@ -119,6 +136,7 @@
         <a href="https://x.com/JaphesMurithi" target="_blank" rel="noopener noreferrer" aria-label="Japhes Murithi on X"><i class="bi bi-twitter-x"></i></a>
         <a href="https://github.com/JAPHES" target="_blank" rel="noopener noreferrer" aria-label="Japhes Murithi on GitHub"><i class="bi bi-github"></i></a>
         <a href="https://www.linkedin.com/in/japhes-murithi-79178a329" target="_blank" rel="noopener noreferrer" aria-label="Japhes Murithi on LinkedIn"><i class="bi bi-linkedin"></i></a>
+        <a href="https://wa.me/254769809329" target="_blank" rel="noopener noreferrer" aria-label="Chat with Japhes Murithi on WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
       </div>
       <div class="credits">Japhes Murithi</div>
     </div>
@@ -127,5 +145,6 @@
   <script src="{% static 'techie/assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
   <script src="{% static 'techie/assets/vendor/aos/aos.js' %}"></script>
   <script src="{% static 'techie/assets/js/main.js' %}"></script>
+  <script src="{% static 'techie/assets/js/events.js' %}"></script>
 </body>
 </html>
