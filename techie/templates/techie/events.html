@@ -118,7 +118,7 @@
               <a class="btn btn-primary" href="{{ event.article_url }}" target="_blank" rel="noopener noreferrer">Read article on Medium <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
               {% if event.event_url %}<a class="event-source-link" href="{{ event.event_url }}" target="_blank" rel="noopener noreferrer">Official event page <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>{% endif %}
             </div>
-            <p class="event-article-meta">Written by Japhes Murithi &middot; Published <time datetime="{{ event.article_published|date:'Y-m-d' }}">{{ event.article_published|date:'j F Y' }}</time></p>
+            <p class="event-article-meta">Published <time datetime="{{ event.article_published|date:'Y-m-d' }}">{{ event.article_published|date:'j F Y' }}</time></p>
           </div>
         </article>
         {% endfor %}
