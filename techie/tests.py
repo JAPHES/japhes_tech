@@ -273,14 +273,14 @@ class SeoTests(SimpleTestCase):
         self.assertEqual(len(titles), len(SERVICES))
         self.assertEqual(len(descriptions), len(SERVICES))
 
-    def test_sitemap_contains_only_canonical_home_and_service_urls(self):
+    def test_sitemap_contains_only_canonical_public_urls(self):
         response = self.client.get(reverse("techie:sitemap"), **self.request_options)
         root = ElementTree.fromstring(response.content)
         namespace = {"sitemap": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locations = {
             element.text for element in root.findall("sitemap:url/sitemap:loc", namespace)
         }
-        expected_locations = {"https://japhes.secora.dev/"}
+        expected_locations = {"https://japhes.secora.dev/", "https://japhes.secora.dev/events/"}
         expected_locations.update(
             f"https://japhes.secora.dev{reverse('techie:service_detail', args=[service['slug']])}"
             for service in SERVICES
@@ -289,6 +289,24 @@ class SeoTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(locations, expected_locations)
         self.assertNotIn("https://japhes.secora.dev/service-details/", locations)
+
+    def test_events_page_documents_induction_and_is_linked_from_home(self):
+        events_url = reverse("techie:events")
+        home = self.client.get(reverse("techie:home"), **self.request_options)
+        response = self.client.get(events_url, **self.request_options)
+
+        self.assertContains(home, f'<a href="{events_url}">Events &amp; Articles</a>', html=True)
+        self.assertContains(response, "<h1>Events &amp; Articles</h1>", html=True)
+        self.assertContains(response, '<link rel="canonical" href="https://japhes.secora.dev/events/">', html=True)
+        self.assertContains(response, "GDG on Campus TTU Induction 2026")
+        self.assertContains(response, '<time datetime="2026-09-19">19 September 2026</time>', html=True)
+        self.assertContains(response, "Chapter Lead and Organizer")
+        self.assertContains(response, '<dd>57</dd>', html=True)
+        self.assertContains(response, '<dd>47</dd>', html=True)
+        self.assertContains(response, '<dd>17</dd>', html=True)
+        self.assertContains(response, "Read article on Medium")
+        self.assertContains(response, "https://medium.com/@japhesmurithi/welcoming-new-members-google-developers-group-on-campus-taita-taveta-university-induction-2026-6249592e49cc")
+        self.assertRegex(response.content.decode(), r'/static/techie/assets/img/events/gdg-ttu-induction-2026(?:\.[0-9a-f]+)?\.jpeg')
 
     def test_robots_file_points_to_the_canonical_sitemap(self):
         response = self.client.get(reverse("techie:robots_txt"), **self.request_options)

@@ -5,11 +5,22 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
+from .events import EVENTS
 from .services import SERVICES, SERVICES_BY_SLUG
 
 
 def home(request):
     return render(request, "techie/index.html", {"services": SERVICES})
+
+
+def events(request):
+    ordered_events = sorted(EVENTS, key=lambda event: event["date"], reverse=True)
+    return render(request, "techie/events.html", {
+        "events": ordered_events,
+        "cover_event": ordered_events[0],
+        "site_url": settings.CANONICAL_SITE_URL,
+        "canonical_url": f"{settings.CANONICAL_SITE_URL}{reverse('techie:events')}",
+    })
 
 
 def portfolio_details(request):

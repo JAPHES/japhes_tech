@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en-KE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Events &amp; Articles | Japhes Murithi</title>
+  <meta name="description" content="Community events, campus leadership, student outreach, and event articles by Japhes Murithi, including GDG on Campus Taita Taveta University.">
+  <meta name="author" content="Japhes Murithi">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta property="og:title" content="Events &amp; Articles | Japhes Murithi">
+  <meta property="og:description" content="Explore the developer communities I help build, the students we reach, and the stories behind our events.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:site_name" content="Japhestech">
+  <meta property="og:locale" content="en_KE">
+  <meta property="og:image" content="{{ site_url }}{% static cover_event.image %}">
+  <meta property="og:image:alt" content="{{ cover_event.image_alt }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <link href="{% static 'techie/assets/img/favicon.svg' %}" rel="icon" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="{% static 'techie/assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'techie/assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'techie/assets/vendor/aos/aos.css' %}" rel="stylesheet">
+  <link href="{% static 'techie/assets/css/main.css' %}" rel="stylesheet">
+</head>
+
+<body class="events-page">
+  <header id="header" class="header d-flex align-items-center sticky-top">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+      <a href="{% url 'techie:home' %}" class="logo d-flex align-items-center" aria-label="Japhestech home">
+        <span class="sitename">Japhestech</span>
+      </a>
+      <nav id="navmenu" class="navmenu" aria-label="Main navigation">
+        <ul>
+          <li><a href="{% url 'techie:home' %}#hero">Home</a></li>
+          <li><a href="{% url 'techie:home' %}#about">About</a></li>
+          <li><a href="{% url 'techie:home' %}#resume">Resume</a></li>
+          <li><a href="{% url 'techie:home' %}#services">Services</a></li>
+          <li><a href="{% url 'techie:home' %}#projects">Projects</a></li>
+          <li><a href="{% url 'techie:events' %}" class="active" aria-current="page">Events &amp; Articles</a></li>
+          <li class="nav-hire-item"><a href="{% url 'techie:home' %}#contact" class="nav-hire">Hire Japhes!</a></li>
+        </ul>
+        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-title service-page-title events-page-title">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="{% url 'techie:home' %}">Home</a></li>
+            <li class="current" aria-current="page">Events &amp; Articles</li>
+          </ol>
+        </nav>
+        <h1>Events &amp; Articles</h1>
+        <p class="service-page-summary">A record of the communities I help build, campus events I organize, and the lessons and stories I share along the way.</p>
+      </div>
+    </div>
+
+    <section class="events-list section" aria-label="Community events and articles">
+      <div class="container">
+        {% for event in events %}
+        <article class="event-entry" id="{{ event.slug }}" aria-labelledby="{{ event.slug }}-title">
+          <div class="event-visual">
+            <figure class="event-photo">
+              <img src="{% static event.image %}" alt="{{ event.image_alt }}" width="{{ event.image_width }}" height="{{ event.image_height }}" {% if not forloop.first %}loading="lazy"{% endif %} decoding="async">
+              <figcaption>{{ event.image_caption }}</figcaption>
+            </figure>
+            <dl class="event-impact" aria-label="Event reach and outcomes">
+              {% for metric in event.impact %}
+              <div>
+                <dt>{{ metric.label }}</dt>
+                <dd>{{ metric.value }}</dd>
+              </div>
+              {% endfor %}
+            </dl>
+          </div>
+          <div class="event-content">
+            <p class="event-community">{{ event.community }}</p>
+            <h2 id="{{ event.slug }}-title">{{ event.title }}</h2>
+            <div class="event-meta">
+              <span><i class="bi bi-calendar3" aria-hidden="true"></i> <time datetime="{{ event.date|date:'Y-m-d' }}">{{ event.date|date:'j F Y' }}</time></span>
+              <span><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ event.location }}</span>
+            </div>
+            <p class="event-role"><strong>My role</strong> {{ event.role }}</p>
+            <p>{{ event.summary }}</p>
+            <h3>What happened</h3>
+            <ul class="event-highlights">
+              {% for highlight in event.highlights %}
+              <li>{{ highlight }}</li>
+              {% endfor %}
+            </ul>
+            <p class="event-acknowledgement">{{ event.acknowledgement }}</p>
+            <div class="event-actions">
+              <a class="btn btn-primary" href="{{ event.article_url }}" target="_blank" rel="noopener noreferrer">Read article on Medium <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+              {% if event.event_url %}<a class="event-source-link" href="{{ event.event_url }}" target="_blank" rel="noopener noreferrer">Official event page <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>{% endif %}
+            </div>
+            <p class="event-article-meta">Written by Japhes Murithi &middot; Published <time datetime="{{ event.article_published|date:'Y-m-d' }}">{{ event.article_published|date:'j F Y' }}</time></p>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <a class="whatsapp-float" href="https://wa.me/254769809329" target="_blank" rel="noopener noreferrer" aria-label="Chat with Japhes Murithi on WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+  <footer id="footer" class="footer accent-background">
+    <div class="container">
+      <div class="copyright text-center">
+        <p>&copy; <span>Copyright</span> <strong class="px-1 sitename">Japhes Murithi</strong> <span>&middot; Japhestech &middot; All Rights Reserved</span></p>
+      </div>
+      <div class="social-links d-flex justify-content-center">
+        <a href="https://x.com/JaphesMurithi" target="_blank" rel="noopener noreferrer" aria-label="Japhes Murithi on X"><i class="bi bi-twitter-x"></i></a>
+        <a href="https://github.com/JAPHES" target="_blank" rel="noopener noreferrer" aria-label="Japhes Murithi on GitHub"><i class="bi bi-github"></i></a>
+        <a href="https://www.linkedin.com/in/japhes-murithi-79178a329" target="_blank" rel="noopener noreferrer" aria-label="Japhes Murithi on LinkedIn"><i class="bi bi-linkedin"></i></a>
+      </div>
+      <div class="credits">Japhes Murithi</div>
+    </div>
+  </footer>
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center" aria-label="Scroll to top"><i class="bi bi-arrow-up-short"></i></a>
+  <script src="{% static 'techie/assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'techie/assets/vendor/aos/aos.js' %}"></script>
+  <script src="{% static 'techie/assets/js/main.js' %}"></script>
+</body>
+</html>
