@@ -15,12 +15,37 @@ def home(request):
 
 def events(request):
     ordered_events = sorted(EVENTS, key=lambda event: event["date"], reverse=True)
+    canonical_url = f"{settings.CANONICAL_SITE_URL}{reverse('techie:events')}"
+    structured_data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CollectionPage",
+                "@id": f"{canonical_url}#collection",
+                "url": canonical_url,
+                "name": "Events & Articles | Japhes Murithi",
+                "description": "Community event recaps and articles by Japhes Murithi.",
+                "author": {"@id": f"{settings.CANONICAL_SITE_URL}/#person"},
+                "isPartOf": {"@id": f"{settings.CANONICAL_SITE_URL}/#website"},
+                "mainEntity": {"@id": f"{canonical_url}#articles"},
+            },
+            {
+                "@type": "ItemList",
+                "@id": f"{canonical_url}#articles",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": position, "name": event["title"], "url": event["article_url"]}
+                    for position, event in enumerate(ordered_events, start=1)
+                ],
+            },
+        ],
+    }
     return render(request, "techie/events.html", {
         "events": ordered_events,
         "event_topics": EVENT_TOPICS,
         "cover_event": ordered_events[0],
         "site_url": settings.CANONICAL_SITE_URL,
-        "canonical_url": f"{settings.CANONICAL_SITE_URL}{reverse('techie:events')}",
+        "canonical_url": canonical_url,
+        "structured_data": json.dumps(structured_data).replace("<", "\\u003c"),
     })
 
 

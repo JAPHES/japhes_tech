@@ -27,7 +27,7 @@ Keep the verification DNS record in place after verification succeeds.
 4. Confirm that Search Console can read this URL:
    <https://japhes.secora.dev/sitemap.xml>.
 
-The sitemap contains the homepage and the five canonical service pages. Sitemap
+The sitemap contains the homepage, Events & Articles, and five canonical service pages. Sitemap
 submission is a discovery signal, not a guarantee that every page will be indexed.
 
 ## 3. Request indexing for the priority pages
@@ -36,6 +36,7 @@ Use **URL inspection** in Search Console for each URL below. Run **Test live URL
 and then choose **Request indexing**.
 
 - <https://japhes.secora.dev/>
+- <https://japhes.secora.dev/events/>
 - <https://japhes.secora.dev/services/web-application-development/>
 - <https://japhes.secora.dev/services/ui-ux-design/>
 - <https://japhes.secora.dev/services/mentorship-training/>
@@ -49,7 +50,8 @@ Do this once after deployment. Repeated requests do not make crawling faster.
 1. Test the homepage and one service page with Google's Rich Results Test:
    <https://search.google.com/test/rich-results>.
 2. Confirm that the JSON-LD is readable and contains the Person/ProfilePage on the
-   homepage and Service/BreadcrumbList on service pages.
+   homepage, CollectionPage/ItemList on Events & Articles, and
+   Service/BreadcrumbList on service pages.
 3. In Search Console, inspect the rendered page and confirm that its canonical URL
    begins with `https://japhes.secora.dev/`.
 4. Confirm that <https://japhes.secora.dev/robots.txt> loads and references the
@@ -62,6 +64,7 @@ listed. Add `https://japhes.secora.dev/` to:
 
 - the GitHub profile website field;
 - LinkedIn contact information and Featured section;
+- Medium profile and relevant event recaps;
 - GDG/community speaker or organizer profiles where a website is allowed;
 - other genuine professional profiles owned by Japhes Murithi.
 

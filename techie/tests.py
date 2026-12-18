@@ -17,7 +17,7 @@ class SeoTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(
             response,
-            "<title>Japhes Murithi | Full-Stack Developer in Kenya</title>",
+            "<title>Japhes Murithi | Full-Stack Developer &amp; Community Builder</title>",
             html=True,
         )
         self.assertContains(
@@ -37,9 +37,13 @@ class SeoTests(SimpleTestCase):
         self.assertEqual(person["alternateName"], "Japhes")
         self.assertEqual(person["givenName"], "Japhes")
         self.assertEqual(person["familyName"], "Murithi")
+        self.assertEqual(person["url"], "https://japhes.secora.dev/")
+        self.assertIn("https://medium.com/@japhesmurithi", person["sameAs"])
+        self.assertEqual(len(person["affiliation"]), 5)
+        self.assertIn("community builder", person["description"])
 
         website = next(node for node in structured_data["@graph"] if node["@type"] == "WebSite")
-        self.assertEqual(website["alternateName"], "Japhes Murithi Portfolio")
+        self.assertIn("Japhes Murithi Portfolio", website["alternateName"])
 
     def test_about_uses_coding_workspace_image(self):
         response = self.client.get(reverse("techie:home"), **self.request_options)
@@ -308,6 +312,11 @@ class SeoTests(SimpleTestCase):
         self.assertContains(home, f'<a href="{events_url}">Events &amp; Articles</a>', html=True)
         self.assertContains(response, "<h1>Events &amp; Articles</h1>", html=True)
         self.assertContains(response, '<link rel="canonical" href="https://japhes.secora.dev/events/">', html=True)
+        graph = self._structured_data(response.content.decode())["@graph"]
+        collection = next(node for node in graph if node["@type"] == "CollectionPage")
+        self.assertEqual(collection["author"]["@id"], "https://japhes.secora.dev/#person")
+        articles = next(node for node in graph if node["@type"] == "ItemList")
+        self.assertEqual(len(articles["itemListElement"]), 4)
         self.assertContains(response, "GDG on Campus TTU Induction 2026")
         self.assertContains(response, '<time datetime="2026-09-19">19 September 2026</time>', html=True)
         self.assertContains(response, "Chapter Lead and Organizer")
