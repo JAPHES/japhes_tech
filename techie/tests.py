@@ -301,7 +301,8 @@ class SeoTests(SimpleTestCase):
         self.assertContains(response, "GDG on Campus TTU Induction 2026")
         self.assertContains(response, '<time datetime="2026-09-19">19 September 2026</time>', html=True)
         self.assertContains(response, "Chapter Lead and Organizer")
-        self.assertContains(response, '<dd>57</dd>', html=True)
+        self.assertNotContains(response, '<dd>57</dd>', html=True)
+        self.assertNotContains(response, "Official event page")
         self.assertContains(response, '<dd>47</dd>', html=True)
         self.assertContains(response, '<dd>17</dd>', html=True)
         self.assertContains(response, "Read article on Medium")
@@ -318,6 +319,8 @@ class SeoTests(SimpleTestCase):
         self.assertContains(response, 'class="event-outcome"', count=2)
         self.assertContains(response, '<dd>35</dd>', count=2, html=True)
         self.assertContains(response, "Skill Builder activations")
+        self.assertContains(response, "AWS Student Builder Group &amp; BIZOACH")
+        self.assertContains(response, "Co-organizer, Notion / AWS Session Lead, and BIZOACH Onboarding")
         for article_id, event_date, image_slug in (
             ("cdac7da3e450", "2026-11-07", "aws-first-workshop-2026"),
             ("5f87cf72f9f5", "2026-11-21", "moringa-cybersecurity-2026"),
