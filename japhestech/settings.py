@@ -13,7 +13,7 @@ def env_bool(name, default=False):
 
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-change-this-in-production")
 
-# Default DEBUG to True for local development; always set DEBUG=False on EC2/Vercel.
+# Default DEBUG to True for local development; set DEBUG=False on Vercel.
 DEBUG = env_bool("DEBUG", True)
 
 ALLOWED_HOSTS = [
@@ -27,10 +27,6 @@ ALLOWED_HOSTS = [
 VERCEL_URL = os.getenv("VERCEL_URL")
 if VERCEL_URL:
     ALLOWED_HOSTS.append(VERCEL_URL)
-
-EC2_PUBLIC_IP = os.getenv("EC2_PUBLIC_IP", "13.48.27.36").strip()
-if EC2_PUBLIC_IP and EC2_PUBLIC_IP not in ALLOWED_HOSTS:
-    ALLOWED_HOSTS.append(EC2_PUBLIC_IP)
 
 CANONICAL_HOST = os.getenv("CANONICAL_HOST", "japhes.secora.dev")
 CANONICAL_SITE_URL = f"https://{CANONICAL_HOST}"
@@ -124,17 +120,12 @@ if VERCEL_URL:
     vercel_origin = f"https://{VERCEL_URL}"
     if vercel_origin not in CSRF_TRUSTED_ORIGINS:
         CSRF_TRUSTED_ORIGINS.append(vercel_origin)
-if EC2_PUBLIC_IP:
-    ec2_http_origin = f"http://{EC2_PUBLIC_IP}"
-    if ec2_http_origin not in CSRF_TRUSTED_ORIGINS:
-        CSRF_TRUSTED_ORIGINS.append(ec2_http_origin)
 
-# Honor HTTPS information from trusted reverse proxies such as Nginx and Vercel.
+# Honor HTTPS information from Vercel's trusted reverse proxy.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = env_bool("USE_X_FORWARDED_HOST", True)
 
-# These switches are environment-controlled so EC2 can be tested over HTTP before
-# TLS is configured, then hardened without changing source code.
+# Configure HTTPS and cookie security through environment variables.
 SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", False)
 SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", not DEBUG)
 CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", not DEBUG)
