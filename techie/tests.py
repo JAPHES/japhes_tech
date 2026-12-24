@@ -124,11 +124,15 @@ class SeoTests(SimpleTestCase):
             r"/static/techie/assets/img/portfolio/affordable-housing-estimator(?:\.[0-9a-f]+)?\.png",
         )
 
-    def test_home_features_tsavo_hub_as_first_project(self):
+    def test_home_features_tsavo_website_before_management_system(self):
         response = self.client.get(reverse("techie:home"), **self.request_options)
         content = response.content.decode()
 
         self.assertEqual(response.status_code, 200)
+        first_card = content.split('class="card project-card ', 1)[1].split("</article>", 1)[0]
+        self.assertIn("Tsavo Innovation &amp; Incubation Hub Website", first_card)
+        self.assertIn('href="https://ttu.ac.ke/tiih/"', first_card)
+        self.assertRegex(first_card, r"/portfolio/tiih-website(?:\.[0-9a-f]+)?\.png")
         self.assertContains(response, "Tsavo Innovation &amp; Incubation Hub Management System")
         self.assertContains(response, "planned hub visits")
         self.assertContains(response, "administrator-controlled admission")
@@ -143,7 +147,7 @@ class SeoTests(SimpleTestCase):
             content.index("Sports Predictor"),
         )
 
-    def test_home_features_ecofem_as_third_project(self):
+    def test_home_features_ecofem_after_sports_predictor(self):
         response = self.client.get(reverse("techie:home"), **self.request_options)
         content = response.content.decode()
 
@@ -174,8 +178,8 @@ class SeoTests(SimpleTestCase):
         response = self.client.get(reverse("techie:home"), **self.request_options)
         projects = response.content.decode().split('<section id="projects"', 1)[1].split('</section>', 1)[0]
 
-        self.assertEqual(projects.count('class="col-lg-4 col-md-6"'), 11)
-        self.assertEqual(projects.count('class="card project-card h-100 border-0 shadow-sm"'), 11)
+        self.assertEqual(projects.count('class="col-lg-4 col-md-6"'), 12)
+        self.assertEqual(projects.count('class="card project-card h-100 border-0 shadow-sm"'), 12)
         self.assertNotIn("project-featured", projects)
         self.assertNotIn("project-spotlight", projects)
 
